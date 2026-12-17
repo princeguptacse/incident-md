@@ -2,7 +2,15 @@
 
 > **Your incidents teach. Your AI remembers.**
 
-`incident.md` is an AI-powered Incident Response (SRE) platform built on **Vectorize Hindsight** long-term memory and **Groq** fast inference. Instead of treating every outage as a stateless cold start, `incident.md` learns from every resolved incident and recalls historical root causes, runbooks, and lessons learned to resolve future failures exponentially faster.
+`incident.md` is an AI-powered Incident Response (SRE) platform built on **[Vectorize Hindsight](https://hindsight.vectorize.io/)** long-term memory and **Groq** fast inference. Instead of treating every outage as a stateless cold start, `incident.md` learns from every resolved incident and recalls historical root causes, runbooks, and lessons learned to resolve future failures exponentially faster (`44m 18s` → `3m 12s`).
+
+## Links & Resources
+
+- **Technical Article**: [Why My AI SRE Kept Failing Until I Added Hindsight (Dev.to)](https://dev.to/prince_gupta_b8eeb39cbcdf/why-my-ai-sre-kept-failing-until-i-added-hindsight-2g83)
+- **Repository**: [github.com/princeguptacse/incident-md](https://github.com/princeguptacse/incident-md)
+- **Hindsight Website**: [hindsight.vectorize.io](https://hindsight.vectorize.io/)
+- **Hindsight Documentation**: [docs.hindsight.vectorize.io](https://docs.hindsight.vectorize.io/)
+- **Hindsight GitHub**: [github.com/vectorize-io/hindsight](https://github.com/vectorize-io/hindsight)
 
 ## How Hindsight Memory Is Used
 
