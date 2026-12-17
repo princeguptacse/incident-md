@@ -6,6 +6,7 @@
 
 ## Links & Resources
 
+- **Live Website**: [incident-md.vercel.app](https://incident-md.vercel.app)
 - **Technical Article**: [Why My AI SRE Kept Failing Until I Added Hindsight (Dev.to)](https://dev.to/prince_gupta_b8eeb39cbcdf/why-my-ai-sre-kept-failing-until-i-added-hindsight-2g83)
 - **Repository**: [github.com/princeguptacse/incident-md](https://github.com/princeguptacse/incident-md)
 - **Hindsight Website**: [hindsight.vectorize.io](https://hindsight.vectorize.io/)
