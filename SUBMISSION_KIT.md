@@ -20,7 +20,7 @@ Before vs after adding Hindsight:
 3. Repeat outage (INC-005): Recalled MEM-101 in 138ms (94% match) and staged the runbook—resolved in 3m 12s.
 4. Structure > raw logs: Storing (root cause, fix, lesson) beats noisy vector transcripts.
 
-Code: [GITHUB_URL]
+Code: https://github.com/princeguptacse/incident-md
 Built with @Code.in
 
 #AIAgents #AI #Hindsight #AgentMemory #AIMemory
