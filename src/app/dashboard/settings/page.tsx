@@ -8,7 +8,7 @@ export default function SettingsPage() {
   const { refresh, resetDemoData } = useDashboard();
 
   const [hindsightBaseUrl, setHindsightBaseUrl] = useState(
-    "https://api.hindsight.vectorize.io"
+    "https://api.hindsight.ai"
   );
   const [hindsightBankId, setHindsightBankId] = useState("incident-md-sre");
   const [hindsightApiKey, setHindsightApiKey] = useState("");
@@ -25,7 +25,7 @@ export default function SettingsPage() {
     fetch("/api/settings")
       .then((r) => r.json())
       .then((s) => {
-        setHindsightBaseUrl(s.hindsightBaseUrl || "https://api.hindsight.vectorize.io");
+        setHindsightBaseUrl(s.hindsightBaseUrl || "https://api.hindsight.ai");
         setHindsightBankId(s.hindsightBankId || "incident-md-sre");
         setGroqModel(s.groqModel || "openai/gpt-oss-120b");
         setHasHindsightKey(Boolean(s.hasHindsightKey));

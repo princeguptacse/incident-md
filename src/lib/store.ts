@@ -65,6 +65,8 @@ function applyEnvDefaults(state: RecallOpsState): RecallOpsState {
   }
   if (process.env.HINDSIGHT_BASE_URL) {
     state.settings.hindsightBaseUrl = process.env.HINDSIGHT_BASE_URL.trim();
+  } else if (state.settings.hindsightBaseUrl === "https://api.hindsight.vectorize.io") {
+    state.settings.hindsightBaseUrl = "https://api.hindsight.ai";
   }
   if (process.env.HINDSIGHT_BANK_ID) {
     state.settings.hindsightBankId = process.env.HINDSIGHT_BANK_ID.trim();

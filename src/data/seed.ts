@@ -8,7 +8,7 @@ import {
 } from "@/types/incident";
 
 export const DEFAULT_SETTINGS: IntegrationSettings = {
-  hindsightBaseUrl: process.env.HINDSIGHT_BASE_URL || "https://api.hindsight.vectorize.io",
+  hindsightBaseUrl: process.env.HINDSIGHT_BASE_URL || "https://api.hindsight.ai",
   hindsightApiKey: process.env.HINDSIGHT_API_KEY || "",
   hindsightBankId: process.env.HINDSIGHT_BANK_ID || "incident-md-sre",
   groqApiKey: process.env.GROQ_API_KEY || "",
