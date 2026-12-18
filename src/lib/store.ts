@@ -26,7 +26,10 @@ export interface RecallOpsState {
   settings: IntegrationSettings;
 }
 
-const STATE_FILE = path.join(process.cwd(), ".recallops-state.json");
+const BUNDLED_STATE_FILE = path.join(process.cwd(), ".recallops-state.json");
+const STATE_FILE = process.env.VERCEL
+  ? path.join("/tmp", ".recallops-state.json")
+  : BUNDLED_STATE_FILE;
 
 function createInitialState(): RecallOpsState {
   return {
@@ -41,18 +44,33 @@ function createInitialState(): RecallOpsState {
 
 let memoryFallbackState: RecallOpsState | null = null;
 
-export function getState(): RecallOpsState {
+function readStateFile(filePath: string): RecallOpsState | null {
   try {
-    if (fs.existsSync(STATE_FILE)) {
-      const raw = fs.readFileSync(STATE_FILE, "utf-8");
+    if (fs.existsSync(filePath)) {
+      const raw = fs.readFileSync(filePath, "utf-8");
       const parsed = JSON.parse(raw) as RecallOpsState;
       if (parsed && Array.isArray(parsed.incidents) && Array.isArray(parsed.memories)) {
-        memoryFallbackState = parsed;
         return parsed;
       }
     }
   } catch {
-    // Fallback to in-memory store if filesystem read fails
+    // Ignore read errors and fall back
+  }
+  return null;
+}
+
+export function getState(): RecallOpsState {
+  const active = readStateFile(STATE_FILE);
+  if (active) {
+    memoryFallbackState = active;
+    return active;
+  }
+
+  if (STATE_FILE !== BUNDLED_STATE_FILE) {
+    const bundled = readStateFile(BUNDLED_STATE_FILE);
+    if (bundled) {
+      return saveState(bundled);
+    }
   }
 
   if (!memoryFallbackState) {
