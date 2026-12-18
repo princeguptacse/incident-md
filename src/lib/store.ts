@@ -59,25 +59,47 @@ function readStateFile(filePath: string): RecallOpsState | null {
   return null;
 }
 
+function applyEnvDefaults(state: RecallOpsState): RecallOpsState {
+  if (!state.settings.hindsightApiKey && process.env.HINDSIGHT_API_KEY) {
+    state.settings.hindsightApiKey = process.env.HINDSIGHT_API_KEY.trim();
+  }
+  if (process.env.HINDSIGHT_BASE_URL) {
+    state.settings.hindsightBaseUrl = process.env.HINDSIGHT_BASE_URL.trim();
+  }
+  if (process.env.HINDSIGHT_BANK_ID) {
+    state.settings.hindsightBankId = process.env.HINDSIGHT_BANK_ID.trim();
+  }
+  if (!state.settings.groqApiKey && process.env.GROQ_API_KEY) {
+    state.settings.groqApiKey = process.env.GROQ_API_KEY.trim();
+  }
+  if (
+    process.env.GROQ_MODEL === "qwen/qwen3-32b" ||
+    process.env.GROQ_MODEL === "openai/gpt-oss-120b"
+  ) {
+    state.settings.groqModel = process.env.GROQ_MODEL;
+  }
+  return state;
+}
+
 export function getState(): RecallOpsState {
   const active = readStateFile(STATE_FILE);
   if (active) {
-    memoryFallbackState = active;
-    return active;
+    memoryFallbackState = applyEnvDefaults(active);
+    return memoryFallbackState;
   }
 
   if (STATE_FILE !== BUNDLED_STATE_FILE) {
     const bundled = readStateFile(BUNDLED_STATE_FILE);
     if (bundled) {
-      return saveState(bundled);
+      return saveState(applyEnvDefaults(bundled));
     }
   }
 
   if (!memoryFallbackState) {
-    memoryFallbackState = createInitialState();
+    memoryFallbackState = applyEnvDefaults(createInitialState());
     saveState(memoryFallbackState);
   }
-  return memoryFallbackState;
+  return applyEnvDefaults(memoryFallbackState);
 }
 
 export function saveState(next: RecallOpsState): RecallOpsState {

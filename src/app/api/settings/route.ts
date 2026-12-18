@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { syncSeedMemoriesToCloud } from "@/lib/hindsight";
 import { getState, saveState } from "@/lib/store";
 import { IntegrationSettings } from "@/types/incident";
 
@@ -34,6 +35,10 @@ export async function POST(req: Request) {
 
   saveState(state);
 
+  const syncResult = body.hindsightApiKey?.trim()
+    ? await syncSeedMemoriesToCloud()
+    : { synced: 0, mode: "hindsight-local" as const };
+
   return NextResponse.json({
     ok: true,
     hasHindsightKey: Boolean(state.settings.hindsightApiKey),
@@ -41,5 +46,7 @@ export async function POST(req: Request) {
     hindsightBaseUrl: state.settings.hindsightBaseUrl,
     hindsightBankId: state.settings.hindsightBankId,
     groqModel: state.settings.groqModel,
+    syncedMemories: syncResult.synced,
+    hindsightMode: syncResult.mode,
   });
 }

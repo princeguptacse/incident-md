@@ -117,7 +117,7 @@ export async function recallMemories(
 
   if (settings.hindsightApiKey.trim()) {
     const base = settings.hindsightBaseUrl.replace(/\/$/, "");
-    const bank = encodeURIComponent(settings.hindsightBankId || "recallops-prod-sre");
+    const bank = encodeURIComponent(settings.hindsightBankId || "incident-md-sre");
     const auth = { Authorization: `Bearer ${settings.hindsightApiKey.trim()}` };
 
     const endpoints = [
@@ -127,7 +127,11 @@ export async function recallMemories(
 
     for (const endpoint of endpoints) {
       try {
-        const res = await postJsonWithTimeout(endpoint, { query }, auth);
+        const res = await postJsonWithTimeout(
+          endpoint,
+          { query, budget: "mid" },
+          auth
+        );
         if (res.ok) {
           const data = (await res.json()) as {
             results?: Array<{ text?: string; content?: string; type?: string }>;
@@ -207,24 +211,33 @@ export async function retainMemory(
 
   if (settings.hindsightApiKey.trim()) {
     const base = settings.hindsightBaseUrl.replace(/\/$/, "");
-    const bank = encodeURIComponent(settings.hindsightBankId || "recallops-prod-sre");
+    const bank = encodeURIComponent(settings.hindsightBankId || "incident-md-sre");
     const auth = { Authorization: `Bearer ${settings.hindsightApiKey.trim()}` };
     const content = `[${memory.incidentId} | ${memory.service}] ${memory.title}. Root cause: ${memory.historicalRootCause}. Resolution: ${memory.successfulResolution}. Lesson learned: ${memory.lessonLearned}`;
+    const itemsPayload = {
+      items: [
+        {
+          content,
+          context: `${memory.incidentId} · ${memory.service} · ${memory.type}`,
+        },
+      ],
+    };
 
-    const endpoints = [
-      `${base}/v1/default/banks/${bank}/memories`,
-      `${base}/v1/default/banks/${bank}/retain`,
+    const attempts: Array<{ url: string; payload: Record<string, unknown> }> = [
+      { url: `${base}/v1/default/banks/${bank}/memories`, payload: itemsPayload },
+      { url: `${base}/v1/default/banks/${bank}/memories/retain`, payload: itemsPayload },
+      { url: `${base}/v1/default/banks/${bank}/memories`, payload: { content } },
     ];
 
-    for (const endpoint of endpoints) {
+    for (const attempt of attempts) {
       try {
-        const res = await postJsonWithTimeout(endpoint, { content }, auth);
+        const res = await postJsonWithTimeout(attempt.url, attempt.payload, auth);
         if (res.ok) {
           mode = "hindsight-cloud";
           break;
         }
       } catch {
-        // Fallback to local state
+        // Fallback to next endpoint or local state
       }
     }
   }
@@ -246,6 +259,40 @@ export async function retainMemory(
   return { memory, mode };
 }
 
+export async function syncSeedMemoriesToCloud(): Promise<{
+  synced: number;
+  mode: "hindsight-cloud" | "hindsight-local";
+}> {
+  const state = getState();
+  const settings = state.settings;
+  if (!settings.hindsightApiKey.trim()) {
+    return { synced: 0, mode: "hindsight-local" };
+  }
+
+  const base = settings.hindsightBaseUrl.replace(/\/$/, "");
+  const bank = encodeURIComponent(settings.hindsightBankId || "incident-md-sre");
+  const auth = { Authorization: `Bearer ${settings.hindsightApiKey.trim()}` };
+  const items = state.memories.map((m) => ({
+    content: `[${m.incidentId} | ${m.service}] ${m.title}. Root cause: ${m.historicalRootCause}. Resolution: ${m.successfulResolution}. Lesson learned: ${m.lessonLearned}`,
+    context: `${m.incidentId} · ${m.service} · ${m.type}`,
+  }));
+
+  for (const endpoint of [
+    `${base}/v1/default/banks/${bank}/memories`,
+    `${base}/v1/default/banks/${bank}/memories/retain`,
+  ]) {
+    try {
+      const res = await postJsonWithTimeout(endpoint, { items }, auth, 10000);
+      if (res.ok) {
+        return { synced: items.length, mode: "hindsight-cloud" };
+      }
+    } catch {
+      // Try next retain endpoint
+    }
+  }
+  return { synced: 0, mode: "hindsight-local" };
+}
+
 export async function reflectMemories(
   question: string
 ): Promise<{
@@ -264,22 +311,31 @@ export async function reflectMemories(
 
   if (settings.hindsightApiKey.trim()) {
     const base = settings.hindsightBaseUrl.replace(/\/$/, "");
-    const bank = encodeURIComponent(settings.hindsightBankId || "recallops-prod-sre");
-    try {
-      const res = await postJsonWithTimeout(
-        `${base}/v1/default/banks/${bank}/reflect`,
-        { query: question },
-        { Authorization: `Bearer ${settings.hindsightApiKey.trim()}` }
-      );
-      if (res.ok) {
-        const data = (await res.json()) as { answer?: string };
-        if (data.answer) {
-          cloudAnswer = data.answer;
-          mode = "hindsight-cloud";
+    const bank = encodeURIComponent(settings.hindsightBankId || "incident-md-sre");
+    const auth = { Authorization: `Bearer ${settings.hindsightApiKey.trim()}` };
+    const reflectEndpoints = [
+      `${base}/v1/default/banks/${bank}/memories/reflect`,
+      `${base}/v1/default/banks/${bank}/reflect`,
+    ];
+    for (const endpoint of reflectEndpoints) {
+      try {
+        const res = await postJsonWithTimeout(
+          endpoint,
+          { query: question, budget: "mid" },
+          auth
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { text?: string; answer?: string };
+          const text = data.text || data.answer;
+          if (text) {
+            cloudAnswer = text;
+            mode = "hindsight-cloud";
+            break;
+          }
         }
+      } catch {
+        // Fallback to next endpoint, Groq, or local synthesis
       }
-    } catch {
-      // Fallback to Groq or local synthesis
     }
   }
 
