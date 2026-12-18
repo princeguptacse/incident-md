@@ -7,11 +7,16 @@
 ## Links & Resources
 
 - **Live Website**: [incident-md.vercel.app](https://incident-md.vercel.app)
+- **Demo Video (YouTube)**: [I Built an AI SRE That Never Forgets (2 min walkthrough)](https://youtu.be/c3CcGu46Hvc)
 - **Technical Article**: [Why My AI SRE Kept Failing Until I Added Hindsight (Dev.to)](https://dev.to/prince_gupta_b8eeb39cbcdf/why-my-ai-sre-kept-failing-until-i-added-hindsight-2g83)
 - **Repository**: [github.com/princeguptacse/incident-md](https://github.com/princeguptacse/incident-md)
 - **Hindsight Website**: [hindsight.vectorize.io](https://hindsight.vectorize.io/)
 - **Hindsight Documentation**: [docs.hindsight.vectorize.io](https://docs.hindsight.vectorize.io/)
 - **Hindsight GitHub**: [github.com/vectorize-io/hindsight](https://github.com/vectorize-io/hindsight)
+
+### Watch the Demo
+
+[![incident.md Demo Video](docs/youtube-thumbnail.jpg)](https://youtu.be/c3CcGu46Hvc)
 
 ## Before vs After Adding Hindsight
 
