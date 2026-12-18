@@ -35,7 +35,7 @@ export async function POST(req: Request) {
 
   saveState(state);
 
-  const syncResult = body.hindsightApiKey?.trim()
+  const syncResult = state.settings.hindsightApiKey.trim()
     ? await syncSeedMemoriesToCloud()
     : { synced: 0, mode: "hindsight-local" as const };
 
